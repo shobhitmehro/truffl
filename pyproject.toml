@@ -1,0 +1,36 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.13"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "truffl"
+version = "0.1.0"
+description = "Carve and reassemble deleted AI coding agent session logs from raw disk images"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+
+[project.scripts]
+truffl = "truffl.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyrefly", "ruff"]
+
+[tool.scikit-build]
+build-dir = "build/{wheel_tag}"
+cmake.build-type = "RelWithDebInfo"
+wheel.packages = ["python/truffl"]
+
+[tool.scikit-build.cmake.define]
+TRUFFL_BUILD_TESTS = "OFF"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["python"]
+
+[tool.pyrefly]
+project-includes = ["python/truffl", "tests"]
+search-path = ["python"]
