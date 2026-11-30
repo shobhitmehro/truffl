@@ -1,0 +1,46 @@
+#!/bin/sh
+# Pre-commit hook: block commits that introduce obvious secrets/keys.
+#
+# This is a project convention, not a Git default -- enable it once per
+# clone with:
+#   git config core.hooksPath .githooks
+#
+# It is a blunt, dependency-free safety net appropriate for this project's
+# scope (no external secret-scanning service), not a guarantee of catching
+# every possible credential. Review diffs yourself too.
+
+set -eu
+
+blocked=0
+
+# 1. Refuse filenames that are secret-shaped by convention, for any file
+#    being added or modified in this commit.
+forbidden_name_pattern='\.(key|pem|pfx|p12)$|(^|/)\.env(\..*)?$|(^|/)id_rsa|(^|/)id_ed25519'
+
+staged_files=$(git diff --cached --name-only --diff-filter=ACM)
+
+for f in $staged_files; do
+    if printf '%s' "$f" | grep -Eq "$forbidden_name_pattern"; then
+        echo "pre-commit: refusing to commit secret-shaped file: $f" >&2
+        blocked=1
+    fi
+done
+
+# 2. Refuse added lines that look like a known credential/key format.
+content_pattern='-----BEGIN ((RSA|EC|OPENSSH|DSA) )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}|sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]+'
+
+if git diff --cached -U0 -- . \
+    | grep -E '^\+' \
+    | grep -Ev '^\+\+\+' \
+    | grep -Eqe "$content_pattern"; then
+    echo "pre-commit: refusing to commit a line matching a known secret/key pattern" >&2
+    blocked=1
+fi
+
+if [ "$blocked" -ne 0 ]; then
+    echo "pre-commit: commit blocked. Remove the secret, or if this is a" >&2
+    echo "deliberate, verified false positive, use 'git commit --no-verify'." >&2
+    exit 1
+fi
+
+exit 0

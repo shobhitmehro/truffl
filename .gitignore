@@ -1,0 +1,43 @@
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Build artifacts
+build/
+*.so
+*.dylib
+
+# Forensic evidence - raw disk images and captured data are never committed,
+# even in a scratch/experiment form. Work on copies outside the repo.
+evidence/
+*.raw
+*.img
+*.dd
+*.vdi
+*.qcow2
+
+# Secrets / credentials - must never be committed
+*.key
+*.pem
+*.pfx
+*.p12
+.env
+.env.*
+id_rsa*
+id_ed25519*
+secrets/
+*_token
+*.token
+
+# OS / editor cruft
+.DS_Store
+.idea/
+
+# Local-only planning/notes - not part of the public library
+NOTES.md
+TODO.md
+*.local.md
+.claude/
